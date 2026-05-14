@@ -1,0 +1,24 @@
+{
+  "name": "bea-generation-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend gateway for Hugging Face FLUX image generation and Vercel AI Gateway ByteDance Seedance video generation.",
+  "scripts": {
+    "dev": "node scripts/dev-server.js",
+    "vercel:dev": "npx vercel dev --listen 3001",
+    "vercel:deploy": "npx vercel deploy --prod",
+    "test": "node scripts/smoke-node.js",
+    "start:python": "cd python && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload",
+    "test:python": "cd python && python -m pytest -q",
+    "verify": "npm test && npm run test:python"
+  },
+  "dependencies": {
+    "ai": "^6.0.0",
+    "undici": "^7.16.0",
+    "zod": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

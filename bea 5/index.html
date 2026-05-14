@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+        name="viewport" />
+    <title>Beatrice - AI Conversation Agent</title>
+    <!-- PWA Meta Tags -->
+    <meta content="#120101" name="theme-color" />
+    <meta content="yes" name="apple-mobile-web-app-capable" />
+    <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style" />
+    <meta content="Beatrice" name="apple-mobile-web-app-title" />
+    <link href="assets/logo/logo.png" rel="apple-touch-icon" />
+    <link href="manifest.json" rel="manifest" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+        rel="stylesheet" />
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="css/style.css" rel="stylesheet" />
+</head>
+
+<body>
+    <div class="app-container" id="app">
+        <div class="media-layer" id="mediaLayer">
+            <div class="media-preview" id="video-container" style="display:none;">
+                <video autoplay="" id="preview" muted="" playsinline=""></video>
+                <button aria-label="Stop camera" class="hidden-control" id="stop-video"></button>
+            </div>
+            <div class="media-preview" id="screen-container" style="display:none;">
+                <video autoplay="" id="screen-preview" muted="" playsinline=""></video>
+                <button aria-label="Stop screen" class="close-button hidden-control"></button>
+            </div>
+        </div>
+        <div class="media-overlay"></div>
+        <div class="pip-window" id="pipWindow"></div>
+        <header>
+            <div class="header-info">
+                <span class="ai-name">Eburon AI</span>
+                <div aria-label="AI audio visualizer" class="visualizer" id="audio-visualizer">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+                <div class="sr-only-visualizer" id="input-audio-visualizer">
+                    <div class="audio-bar"></div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button aria-label="Flip camera" class="btn-flip-header hidden" id="flip-camera-button">
+                    <i class="ph ph-camera-rotate"></i>
+                </button>
+                <button aria-label="Open profile" class="btn-header-icon" id="profile-open-btn">
+                    <i class="ph ph-user"></i>
+                </button>
+                <button aria-label="Open settings" class="btn-header-icon" id="settings-open-btn">
+                    <i class="ph ph-gear"></i>
+                </button>
+                <button class="btn-disconnect" id="connect-button">
+                    <i class="ph-fill ph-phone-x"></i>
+                    <span>Connect</span>
+                </button>
+            </div>
+        </header>
+        <div aria-label="One-tap business function tools" class="skills-rail" id="skills-rail">
+            <div class="skills-row" data-row="1"><button aria-label="Re-authenticate Google services" class="skill-chip"
+                    data-action="google-reauth" data-skill="google-reauth">
+                    <span class="skill-glyph google-glyph" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="24" height="24" role="img" focusable="false">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.24 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.11A6.61 6.61 0 0 1 5.5 12c0-.73.12-1.43.34-2.11V7.05H2.18A11 11 0 0 0 1 12c0 1.77.42 3.45 1.18 4.95l3.66-2.84z"/>
+                            <path fill="#EA4335" d="M12 5.36c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.07 14.97 1 12 1A11 11 0 0 0 2.18 7.05l3.66 2.84C6.71 7.29 9.14 5.36 12 5.36z"/>
+                        </svg>
+                    </span><span class="skill-label">Google</span>
+                </button><button aria-label="Run Belgian signature advisor" class="skill-chip"
+                    data-prompt="Run the belgium_signature_advisor function now. Use documentType: supplier services contract, riskLevel: high, parties: Belgian BV/SRL signing with an EU supplier. Do not ask me a follow-up first. Give me the result as a practical business answer."
+                    data-skill="signature" data-tool="belgium_signature_advisor">
+                    <span class="skill-glyph"><i class="ph-duotone ph-signature"></i></span><span
+                        class="skill-label">Sign</span>
+                </button><button aria-label="Run Belgian company lookup" class="skill-chip"
+                    data-prompt="Run the belgium_company_lookup function now. Use query: BE0400378485 and language: en. Do not ask me a follow-up first. Give me the live public lookup result and what a Belgian business owner should verify."
+                    data-skill="company" data-tool="belgium_company_lookup">
+                    <span class="skill-glyph"><i class="ph-duotone ph-buildings"></i></span><span
+                        class="skill-label">Company</span>
+                </button><button aria-label="Run EU VAT check helper" class="skill-chip"
+                    data-prompt="Run the belgium_vat_check function now. Use vatNumber: BE0400378485. Do not ask me a follow-up first. Tell me whether the local format looks valid and the next official verification step."
+                    data-skill="vat" data-tool="belgium_vat_check">
+                    <span class="skill-glyph"><i class="ph-duotone ph-receipt"></i></span><span
+                        class="skill-label">VAT</span>
+                </button><button aria-label="Run Belgium Peppol readiness check" class="skill-chip"
+                    data-prompt="Run the belgium_peppol_readiness function now. Use businessType: Belgian BV/SRL consultancy, sendsB2BInvoices: true, currentInvoicingTool: Odoo, enterpriseNumber: 0400378485. Do not ask me a follow-up first. Give me the live Peppol readiness result like a practical aide."
+                    data-skill="peppol" data-tool="belgium_peppol_readiness">
+                    <span class="skill-glyph"><i class="ph-duotone ph-file-arrow-up"></i></span><span
+                        class="skill-label">Peppol</span>
+                </button><button aria-label="Create a Google Task" class="skill-chip"
+                    data-prompt="Use the tasks function now with action: create, tasklistId: @default, title: Review Belgian Peppol readiness checklist, notes: Check current invoicing tool, Peppol identifier, and one outgoing test invoice. Do not ask me a follow-up first. After the tool result, tell me clearly whether the task was created."
+                    data-skill="task-create" data-tool="tasks">
+                    <span class="skill-glyph"><i class="ph-duotone ph-check-square-offset"></i></span><span
+                        class="skill-label">Task</span>
+                </button><button aria-label="List Google Tasks" class="skill-chip"
+                    data-prompt="Use the tasks function now with action: list and tasklistId: @default. Do not ask me a follow-up first. Summarize the open tasks naturally."
+                    data-skill="tasks-list" data-tool="tasks">
+                    <span class="skill-glyph"><i class="ph-duotone ph-list-checks"></i></span><span
+                        class="skill-label">Tasks</span>
+                </button><button aria-label="List Google Calendar events" class="skill-chip"
+                    data-prompt="Use the calendar function now with action: list. Do not ask me a follow-up first. Summarize today or the upcoming calendar items in a short human way."
+                    data-skill="calendar" data-tool="calendar">
+                    <span class="skill-glyph"><i class="ph-duotone ph-calendar-dots"></i></span><span
+                        class="skill-label">Calendar</span>
+                </button><button aria-label="Search Google Drive" class="skill-chip"
+                    data-prompt="Use the drive function now with action: search and query: invoice. Do not ask me a follow-up first. Summarize the matching files you find."
+                    data-skill="drive" data-tool="drive">
+                    <span class="skill-glyph"><i class="ph-duotone ph-folder-open"></i></span><span
+                        class="skill-label">Drive</span>
+                </button></div>
+            <div class="skills-row" data-row="2"><button aria-label="Search Gmail" class="skill-chip"
+                    data-prompt="Use the gmail function now with action: search and query: invoice OR contract newer_than:30d. Do not ask me a follow-up first. Summarize the useful recent messages without reading private details aloud unnecessarily."
+                    data-skill="gmail" data-tool="gmail">
+                    <span class="skill-glyph"><i class="ph-duotone ph-envelope-simple"></i></span><span
+                        class="skill-label">Mail</span>
+                </button><button aria-label="List Google Sheets" class="skill-chip"
+                    data-prompt="Use the sheets function now with action: list. Do not ask me a follow-up first. Summarize the available spreadsheets briefly."
+                    data-skill="sheets" data-tool="sheets">
+                    <span class="skill-glyph"><i class="ph-duotone ph-table"></i></span><span
+                        class="skill-label">Sheets</span>
+                </button><button aria-label="List Google Slides" class="skill-chip"
+                    data-prompt="Use the slides function now with action: list. Do not ask me a follow-up first. Summarize the available presentations briefly."
+                    data-skill="slides" data-tool="slides">
+                    <span class="skill-glyph"><i class="ph-duotone ph-presentation-chart"></i></span><span
+                        class="skill-label">Slides</span>
+                </button><button aria-label="Get current location" class="skill-chip"
+                    data-prompt="Use the geolocation function now with action: get_current_location. Do not ask me a follow-up first. Summarize the location result naturally and mention if browser permission is needed."
+                    data-skill="location" data-tool="geolocation">
+                    <span class="skill-glyph"><i class="ph-duotone ph-map-pin-line"></i></span><span
+                        class="skill-label">Location</span>
+                </button><button aria-label="Create Belgian services contract document" class="skill-chip"
+                    data-prompt="Run the create_document_artifact function now. Use documentType: contract, title: Supplier Services Agreement, companyName: Eburon Business Services BV, counterpartyName: Colruyt Group NV, jurisdiction: Belgium / European Union, contractPurpose: implementation support, business automation, and operational consulting, signatoryName: Managing Director. Do not ask me a follow-up first. Keep your spoken response high-level only and put the finished document on screen."
+                    data-skill="doc-contract" data-tool="create_document_artifact">
+                    <span class="skill-glyph"><i class="ph-duotone ph-file-text"></i></span><span
+                        class="skill-label">Contract</span>
+                </button><button aria-label="Create Belgian invoice document" class="skill-chip"
+                    data-prompt="Run the create_document_artifact function now. Use documentType: invoice, title: Consulting Invoice, companyName: Eburon Business Services BV, counterpartyName: Colruyt Group NV, amount: 1250, vatRate: 21, vatNumber: BE0400378485, notes: Payment due within 14 days by bank transfer. Do not ask me a follow-up first. Keep your spoken response high-level only and put the finished invoice on screen."
+                    data-skill="doc-invoice" data-tool="create_document_artifact">
+                    <span class="skill-glyph"><i class="ph-duotone ph-receipt"></i></span><span
+                        class="skill-label">Invoice</span>
+                </button><button aria-label="Create NDA legal paper" class="skill-chip"
+                    data-prompt="Run the create_document_artifact function now. Use documentType: nda, title: Mutual Non-Disclosure Agreement, companyName: Eburon Business Services BV, counterpartyName: Belgian Technology Partner NV, jurisdiction: Belgium / European Union, contractPurpose: evaluation of a confidential business automation partnership. Do not ask me a follow-up first. Keep your spoken response high-level only and put the finished document on screen."
+                    data-skill="doc-nda" data-tool="create_document_artifact">
+                    <span class="skill-glyph"><i class="ph-duotone ph-shield-check"></i></span><span
+                        class="skill-label">NDA</span>
+                </button><button aria-label="Create business proposal document" class="skill-chip"
+                    data-prompt="Run the create_document_artifact function now. Use documentType: proposal, title: AI Operations Proposal, companyName: Eburon Business Services BV, counterpartyName: Belgian SME Client, jurisdiction: Belgium / European Union, contractPurpose: a practical AI assistant rollout for invoices, email triage, calendar coordination, and Belgian business checks, amount: 2400, notes: Draft proposal for management review. Do not ask me a follow-up first. Keep your spoken response high-level only and put the finished proposal on screen."
+                    data-skill="doc-proposal" data-tool="create_document_artifact">
+                    <span class="skill-glyph"><i class="ph-duotone ph-presentation-chart"></i></span><span
+                        class="skill-label">Proposal</span>
+                </button><button aria-label="Open conversation and document history" class="skill-chip"
+                    data-prompt="Run the beatrice_history function now with action: overview. Do not ask me a follow-up first. Show recent generated documents, recent tool processes, and recent conversation history on screen."
+                    data-skill="history" data-tool="beatrice_history">
+                    <span class="skill-glyph"><i class="ph-duotone ph-clock-counter-clockwise"></i></span><span
+                        class="skill-label">History</span>
+                </button></div>
+        </div>
+        <section aria-hidden="true" aria-live="polite" class="task-stage" id="task-stage">
+            <div class="task-stage-panel">
+                <div class="task-stage-topline">
+                    <span class="task-stage-status" id="task-stage-status">Processing</span>
+                    <button aria-label="Close task result" class="task-stage-close" id="task-stage-close" type="button">
+                        <i class="ph ph-x"></i>
+                    </button>
+                </div>
+                <h2 id="task-stage-title">Working on it</h2>
+                <p id="task-stage-subtitle">I’m processing this now.</p>
+                <div class="task-stage-body" id="task-stage-body"></div>
+            </div>
+        </section>
+        <div class="chat-container" id="text-streaming-area">
+            <div class="conversation-container" id="conversation-container">
+                <div class="conversation-message ai">
+                    <div class="message-text">Hello! I am connected..
+                        Ready to automate a task?</div>
+                </div>
+            </div>
+        </div>
+        <div class="bottom-dock">
+            <div class="input-wrapper">
+                <div class="attachment-chips" hidden="" id="attachment-chips"></div>
+                <div class="input-bar">
+                    <button aria-label="Attach files" class="btn-attach" id="attach-button">
+                        <i class="ph ph-paperclip"></i>
+                    </button>
+                    <input accept="image/*,application/pdf,text/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.json,.md"
+                        hidden="" id="attach-input" multiple="" type="file" />
+                    <input autocomplete="off" id="message-input" placeholder="Message or ask Beatrice..." type="text" />
+                    <button aria-label="Send message" class="btn-send" id="send-button">
+                        <i class="ph-fill ph-paper-plane-right"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="nav-controls">
+                <button aria-label="Toggle microphone" class="nav-btn" id="mic-button">
+                    <i class="ph-fill ph-microphone" id="mic-icon"></i>
+                    <div aria-hidden="true" class="mic-visualizer" id="mic-visualizer">
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                    </div>
+                    <span>Mic</span>
+                </button>
+                <button aria-label="Toggle camera" class="nav-btn" id="camera-button">
+                    <i class="ph ph-video-camera" id="camera-icon"></i>
+                    <span>Camera</span>
+                </button>
+                <button aria-label="Toggle screen share" class="nav-btn" id="screen-button">
+                    <i class="ph ph-screencast" id="screen-icon"></i>
+                    <span>Share</span>
+                </button>
+            </div>
+        </div>
+        <!-- Authentication screen — shown until Firebase resolves the user -->
+        <div aria-hidden="false" class="auth-screen" id="auth-screen">
+            <div class="auth-bg-glow"></div>
+            <div class="auth-card">
+                <img alt="Eburon" class="auth-logo" src="https://eburon.ai/icon-eburon.svg" />
+                <h1 class="auth-title">Eburon AI</h1>
+                <p class="auth-subtitle" id="auth-subtitle">Sign in to start automating</p>
+                <form class="auth-form" id="auth-form" novalidate="">
+                    <label class="auth-field auth-field-name">
+                        <span class="auth-field-label">Name</span>
+                        <input autocomplete="name" id="auth-name" placeholder="Your name" type="text" />
+                    </label>
+                    <label class="auth-field">
+                        <span class="auth-field-label">Email</span>
+                        <input autocomplete="email" id="auth-email" placeholder="you@example.com" required=""
+                            type="email" />
+                    </label>
+                    <label class="auth-field">
+                        <span class="auth-field-label">Password</span>
+                        <input autocomplete="current-password" id="auth-password" placeholder="••••••••" required=""
+                            type="password" />
+                    </label>
+                    <button class="auth-submit" id="auth-submit" type="submit">
+                        <span class="auth-submit-text">Sign in</span>
+                        <i class="ph ph-arrow-right"></i>
+                    </button>
+                </form>
+                <div class="auth-divider"><span>or</span></div>
+                <button class="auth-google" id="auth-google" type="button">
+                    <svg aria-hidden="true" height="18" viewbox="0 0 18 18" width="18"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M17.64 9.205c0-.639-.057-1.252-.164-1.841H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"
+                            fill="#4285F4"></path>
+                        <path
+                            d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"
+                            fill="#34A853"></path>
+                        <path
+                            d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"
+                            fill="#FBBC05"></path>
+                        <path
+                            d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"
+                            fill="#EA4335"></path>
+                    </svg>
+                    <span class="auth-google-text">Authorize Google services</span>
+                </button>
+                <section class="auth-permissions" aria-label="Google services permissions">
+                    <div class="auth-permissions-head">
+                        <i class="ph ph-shield-check"></i>
+                        <div>
+                            <strong>Google service permissions</strong>
+                            <small>Grant once so the real function tools can work.</small>
+                        </div>
+                    </div>
+                    <div class="auth-permission-grid">
+                        <label class="auth-permission-option"><input class="auth-permission-check" type="checkbox" value="gmail" checked><span><i class="ph ph-envelope-simple"></i> Gmail</span></label>
+                        <label class="auth-permission-option"><input class="auth-permission-check" type="checkbox" value="calendar" checked><span><i class="ph ph-calendar-check"></i> Calendar</span></label>
+                        <label class="auth-permission-option"><input class="auth-permission-check" type="checkbox" value="tasks" checked><span><i class="ph ph-check-square"></i> Tasks</span></label>
+                        <label class="auth-permission-option"><input class="auth-permission-check" type="checkbox" value="drive" checked><span><i class="ph ph-folder-open"></i> Drive</span></label>
+                        <label class="auth-permission-option"><input class="auth-permission-check" type="checkbox" value="sheets" checked><span><i class="ph ph-table"></i> Sheets</span></label>
+                        <label class="auth-permission-option"><input class="auth-permission-check" type="checkbox" value="slides" checked><span><i class="ph ph-presentation-chart"></i> Slides</span></label>
+                    </div>
+                    <p>Select only the Google services you want to authorize, then use the Google button above.</p>
+                </section>
+                <button class="auth-toggle" id="auth-toggle-mode" type="button">
+                    Don't have an account? <strong>Sign up</strong>
+                </button>
+                <button class="auth-forgot" id="auth-forgot" type="button">Forgot password?</button>
+                <div class="auth-error" id="auth-error" role="alert"></div>
+            </div>
+        </div>
+        <!-- Profile panel — slides up like settings -->
+        <div aria-hidden="true" class="settings-panel profile-panel" id="profile-panel">
+            <div class="settings-header">
+                <button aria-label="Close profile" class="settings-close-btn" id="profile-close">
+                    <i class="ph ph-x"></i>
+                </button>
+                <span class="settings-title">Profile</span>
+                <button class="settings-save-btn" id="profile-save">Save</button>
+            </div>
+            <div class="settings-scroll profile-scroll">
+                <section class="profile-id">
+                    <div class="profile-avatar-wrap">
+                        <img alt="Avatar" class="profile-avatar" id="profile-avatar" src="" />
+                        <button aria-label="Change avatar" class="profile-avatar-edit" id="profile-avatar-edit">
+                            <i class="ph-fill ph-camera"></i>
+                        </button>
+                        <input accept="image/*" hidden="" id="profile-avatar-input" type="file" />
+                    </div>
+                    <div class="profile-display-name" id="profile-display-name"></div>
+                    <div class="profile-email-display" id="profile-email-display"></div>
+                </section>
+                <div class="profile-list">
+                    <div class="profile-row">
+                        <div class="profile-row-label"><i class="ph ph-user"></i><span>Display name</span></div>
+                        <input autocomplete="off" class="profile-row-input" id="profile-name" placeholder="Add"
+                            type="text" />
+                    </div>
+                    <div class="profile-row">
+                        <div class="profile-row-label"><i class="ph ph-envelope-simple"></i><span>Email</span></div>
+                        <input class="profile-row-input" id="profile-email" readonly="" type="email" />
+                    </div>
+                    <div class="profile-row">
+                        <div class="profile-row-label"><i class="ph ph-cake"></i><span>Birthday</span></div>
+                        <input class="profile-row-input" id="profile-birthday" type="date" />
+                    </div>
+                </div>
+                <div class="profile-block">
+                    <div class="profile-block-head"><i class="ph ph-quotes"></i><span>Bio</span></div>
+                    <textarea class="profile-bio" id="profile-bio"
+                        placeholder="A short line about you — the agent uses this for context." rows="3"></textarea>
+                </div>
+                <div class="profile-block">
+                    <div class="profile-block-head"><i class="ph ph-sparkle"></i><span>Interests</span></div>
+                    <input class="profile-interest-input" id="profile-interest-input" placeholder="Type and press Enter"
+                        type="text" />
+                    <div class="interest-chips" id="profile-interests"></div>
+                </div>
+            </div>
+            <div class="profile-footer">
+                <button aria-label="Log out" class="profile-logout-btn" id="profile-logout-btn">
+                    <i class="ph ph-sign-out"></i>
+                    <span>Log out</span>
+                </button>
+            </div>
+        </div>
+        <!-- Settings panel — full-screen overlay matching the app aesthetic -->
+        <div aria-hidden="true" class="settings-panel" id="settings-panel">
+            <div class="settings-header">
+                <button aria-label="Close settings" class="settings-close-btn" id="settings-close">
+                    <i class="ph ph-x"></i>
+                </button>
+                <span class="settings-title">Settings</span>
+                <button class="settings-save-btn" id="settings-save">Save</button>
+            </div>
+            <div class="settings-scroll">
+                <section class="settings-section">
+                    <h3 class="settings-section-title">
+                        <span class="settings-icon-tile tile-persona">
+                            <i class="ph-duotone ph-user-circle-gear"></i>
+                        </span>
+                        Persona
+                    </h3>
+                    <p class="settings-hint">Tell your agent who you are and how you want to be addressed.</p>
+                    <label class="settings-field">
+                        <span class="settings-label">Your name</span>
+                        <input autocomplete="off" id="setting-user-name" placeholder="What should I call you?"
+                            type="text" />
+                    </label>
+                    <label class="settings-field">
+                        <span class="settings-label">Agent name</span>
+                        <input autocomplete="off" id="setting-agent-name" placeholder="e.g. Eburon, Aria, Nova..."
+                            type="text" />
+                    </label>
+                </section>
+                <section class="settings-section">
+                    <h3 class="settings-section-title">
+                        <span class="settings-icon-tile tile-behavior">
+                            <i class="ph-duotone ph-sparkle"></i>
+                        </span>
+                        Behavior
+                    </h3>
+                    <p class="settings-hint">How should the agent interact with you? Tone, style, quirks — anything
+                        goes.</p>
+                    <label class="settings-field">
+                        <span class="settings-label">Persona &amp; tone</span>
+                        <textarea id="setting-persona"
+                            placeholder="e.g. Warm, witty, and concise. Speaks like a thoughtful friend. Avoids jargon. Uses casual language."
+                            rows="5"></textarea>
+                    </label>
+                    <div class="settings-presets">
+                        <button class="persona-preset" data-persona="warm">Warm</button>
+                        <button class="persona-preset" data-persona="professional">Professional</button>
+                        <button class="persona-preset" data-persona="playful">Playful</button>
+                        <button class="persona-preset" data-persona="concise">Concise</button>
+                    </div>
+                </section>
+                <section class="settings-section">
+                    <h3 class="settings-section-title">
+                        <span class="settings-icon-tile tile-kb">
+                            <i class="ph-duotone ph-books"></i>
+                        </span>
+                        Knowledge Base
+                    </h3>
+                    <p class="settings-hint">Upload documents your agent can reference in conversations.</p>
+                    <button class="kb-upload" id="kb-upload-btn">
+                        <i class="ph ph-upload-simple"></i>
+                        <span>Upload files</span>
+                    </button>
+                    <input accept=".txt,.md,.json,.csv,application/pdf,text/*,.doc,.docx" hidden="" id="kb-upload-input"
+                        multiple="" type="file" />
+                    <div class="kb-list" id="kb-list"></div>
+                </section>
+            </div>
+        </div>
+        <!-- Compatibility elements used by the existing app logic. Hidden from the modern UI. -->
+        <div class="compat-hidden" id="config-container">
+            <select id="voice-select">
+                <option value="Puck">Puck</option>
+                <option value="Charon">Charon</option>
+                <option value="Kore">Kore</option>
+                <option value="Fenrir">Fenrir</option>
+                <option value="Aoede">Aoede</option>
+            </select>
+            <input id="sample-rate-input" type="number" />
+            <textarea id="system-instruction"></textarea>
+            <button id="apply-config"></button>
+            <button class="preset-button" data-preset="friendly"></button>
+            <button class="preset-button" data-preset="professional"></button>
+            <button class="preset-button" data-preset="tired"></button>
+        </div>
+        <button class="compat-hidden" id="theme-toggle"></button>
+        <button class="compat-hidden" id="config-toggle"></button>
+        <div class="logs-wrapper compat-hidden hidden"><button id="toggle-logs"></button>
+            <div id="logs-container"></div>
+        </div>
+    </div>
+    <!-- PWA Install Banner -->
+    <div class="pwa-install-banner hidden" id="pwa-install-banner">
+        <div class="pwa-install-content">
+            <img alt="Beatrice Logo" class="pwa-install-logo" src="assets/logo/logo.png" />
+            <div class="pwa-install-text">
+                <div class="pwa-install-title">Install Beatrice</div>
+                <div class="pwa-install-description">Install App for the best experience</div>
+            </div>
+            <div class="pwa-install-actions">
+                <button class="pwa-install-btn dismiss" id="pwa-install-dismiss">Not now</button>
+                <button class="pwa-install-btn confirm" id="pwa-install-confirm">Install</button>
+            </div>
+        </div>
+    </div>
+    <script src="js/main.js" type="module"></script>
+</body>
+
+</html>
